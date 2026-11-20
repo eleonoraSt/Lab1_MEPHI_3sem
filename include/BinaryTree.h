@@ -37,7 +37,18 @@ private:
         return UnqPtr<Node>();  // не нашлось
     }
 
-    UnqPtr<Node>& ParentOfMostLeftRightOf(UnqPtr<Node>& after) {  // нужно при удалении
+    UnqPtr<Node>& ParentOfMostRightLeftOf(UnqPtr<Node>& after) {  // нужно при балансировке
+        // родитель самого правого из левого ребёнка и его потомков
+        if (after->left.isNull()) throw std::invalid_argument("No left child");
+        if (after->left->child.isNull()) return after;
+        UnqPtr<Node>* address = &(after->left);
+        while (!((*address)->right->right.isNull())) {  // у правого ребёнка есть правый ребёнок
+            address = &((*address)->right);
+        }
+        return *address;
+    }
+
+    UnqPtr<Node>& ParentOfMostLeftRightOf(UnqPtr<Node>& after) {  // нужно при удалении и балансировке
         // родитель самого левого из правого ребёнка и его потомков
         if (after->right.isNull()) throw std::invalid_argument("No right child");
         if (after->right->left.isNull()) return after;
@@ -46,6 +57,35 @@ private:
             address = &((*address)->left);
         }
         return *address;
+    }
+
+    int BalanceNode(UnqPtr<Node>& node) {  // возвращает высоту ветки
+        if (node.isNull()) return 1;
+        int leftHeight = BalanceNode(node->left);
+        int rightHeight = BalanceNode(node->right);
+        if (leftHeight > rightHeight + 1) {
+            UnqPtr<Node> newRoot = std::move(ParentOfMostRightLeftOf(node)->right);
+            UnqPtr<Node> nodeBuf = std::move(newRoot->left);
+            newRoot->left = std::move(node->left);
+            node->left = std::move(nodeBuf);
+            newRoot->right = std::move(node);
+            node = std::move(newRoot);
+            return ++leftHeight;
+        }
+        if (rightHeight > leftHeight + 1) {
+            UnqPtr<Node> newRoot = std::move(ParentOfMostLeftRightOf(node)->left);
+            UnqPtr<Node> nodeBuf = std::move(newRoot->right);
+            newRoot->right = std::move(node->right);
+            node->right = std::move(nodeBuf);
+            newRoot->left = std::move(node);
+            node = std::move(newRoot);
+            return ++rightHeight;
+        }
+        return leftHeight > rightHeight ? ++leftHeight + 1 : ++rightHeight + 1;
+    }
+
+    void Balance() {  // автоматическая балансировка
+        BalanceNode(head);
     }
 
     int CountAfter(UnqPtr<Node>& node) {
@@ -139,6 +179,7 @@ public:
                 }
             }
         }
+        Balance();
     }
 
     bool Search(T item) {
