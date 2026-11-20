@@ -2,6 +2,7 @@
 #define ISET_H
 
 #include <string>
+#include <functional>
 
 template <class T>
 class ISet {
@@ -15,12 +16,12 @@ public:
     virtual ISet<T>* Intersect(ISet<T>* set) = 0;
     virtual ISet<T>* Difference(ISet<T>* set) = 0;
 
-    virtual ISet<T>* Map(T (*func)(T)) = 0;
-    virtual ISet<T>* Where(bool (*func)(T)) = 0;
-    virtual T Reduce(T (*func)(T, T), T initial) = 0;
+    virtual ISet<T>* Map(std::function<T(T)> func) = 0;
+    virtual ISet<T>* Where(std::function<bool(T)> func) = 0;
+    virtual T Reduce(std::function<T(T, T)> func, T initial) = 0;
 
-    virtual std::string ToString(std::string (*toText)(T)) = 0;
-    virtual void FromString(std::string text, T (*fromText)(T)) = 0;
+    virtual std::string ToString(std::function<std::string(T)> toText) = 0;
+    virtual void FromString(std::string text, std::function<T(std::string)> fromText) = 0;
 
     virtual bool operator==(ISet<T>& set) = 0;
 };

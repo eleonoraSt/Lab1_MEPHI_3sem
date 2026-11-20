@@ -1,7 +1,6 @@
 #ifndef MUTABLESET_H
 #define MUTABLESET_H
 
-#include <sstream>
 #include "BinaryTree.h"
 #include "ISet.h"
 
@@ -55,27 +54,27 @@ public:
         return this;
     }
 
-    ISet<T>* Map(T (*func)(T)) {
+    ISet<T>* Map(std::function<T(T)> func) {
         MutableSet<T>* mapped = new MutableSet<T>();
         mapped->tree = tree->Map(func, ARBITRARY_ORDER);
         return mapped;
     }
 
-    ISet<T>* Where(bool (*func)(T)) {
+    ISet<T>* Where(std::function<bool(T)> func) {
         MutableSet<T>* sorted = new MutableSet<T>();
         sorted->tree = tree->Where(func, ARBITRARY_ORDER);
         return sorted;
     }
 
-    T Reduce(T (*func)(T, T), T initial) {
+    T Reduce(std::function<T(T, T)> func, T initial) {
         return tree->Reduce(func, initial, ARBITRARY_ORDER);
     }
 
-    std::string ToString(std::string (*toText)(T)) {
+    std::string ToString(std::function<std::string(T)> toText) {
         return tree->ToString(toText, ARBITRARY_ORDER);
     }
 
-    void FromString(std::string text, T (*fromText)(T)) {
+    void FromString(std::string text, std::function<T(std::string)> fromText) {
         tree->FromString(text, fromText);
     }
 

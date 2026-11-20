@@ -5,6 +5,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <utility>  // move
+#include <functional>
 #include "UnqPtr.h"
 
 #define ARBITRARY_ORDER "LCR"  // для случаев, когда обход неважен
@@ -19,7 +20,7 @@ private:
     };
 
     UnqPtr<Node> head;
-    int (*cmp)(T, T);
+    std::function<int(T, T)> cmp;
     /*
      * -1 - a < b
      * 0  - a = b
@@ -94,7 +95,7 @@ private:
         return left + right + 1;
     }
 
-    void Traverse(UnqPtr<Node>& node, void (*func)(T), const char* order) {
+    void Traverse(UnqPtr<Node>& node, std::function<void(T)> func, const char* order) {
         for (int index = 0; index < 3; index++) {
             switch (order[index]) {
             case 'L':
@@ -110,7 +111,7 @@ private:
         }
     }
 
-    void ToStringPair(UnqPtr<Node>& node, std::ostringstream& textOut, std::string (*toText)(T)) {
+    void ToStringPair(UnqPtr<Node>& node, std::ostringstream& textOut, std::function<std::string(T)> toText) {
         // Формат: "{parent : child}, "
         if (node->left) {
             textOut << "{" + toText(node->val) + " : " + toText(node->left->val) << "}, ";
@@ -139,7 +140,7 @@ private:
         return true;
     }
 public:
-    BinaryTree(int (*cmp)(T, T)): head(UnqPtr<Node>()), cmp(cmp) {}
+    BinaryTree(std::function<int(T, T)> cmp): head(UnqPtr<Node>()), cmp(cmp) {}
 
     BinaryTree(BinaryTree<T>& tree): cmp(tree.cmp) {
         auto append = [&](T item) {Insert(item);};
@@ -203,7 +204,7 @@ public:
         }
     }
 
-    BinaryTree<T> Map(T (*func)(T), const char* order) {
+    BinaryTree<T> Map(std::function<T(T)> func, const char* order) {
         BinaryTree<T> result = BinaryTree<T>(cmp);
         auto append = [&](T val) {result.Insert(func(val));};
         Traverse(head, append, order);
@@ -211,14 +212,14 @@ public:
     }
 
     template <class U>
-    BinaryTree<U> Map(U (*func)(T), int (*cmpU(U, U)), const char* order) {
+    BinaryTree<U> Map(std::function<U(T)> func, std::function<int(U, U)> cmpU, const char* order) {
         BinaryTree<U> result = BinaryTree<T>(cmpU);
         auto append = [&](T val) {result.Insert(func(val));};
         Traverse(head, append, order);
         return result;
     }
 
-    BinaryTree<T> Where(bool (*func)(T), const char* order) {
+    BinaryTree<T> Where(std::function<bool(T)> func, const char* order) {
         BinaryTree<T> result = BinaryTree<T>(cmp);
         auto append = [&](T val) {if (func(val)) result.Insert(val);};
         Traverse(head, append, order);
@@ -226,13 +227,13 @@ public:
     }
 
     template <class U>
-    U Reduce(U (*func)(U, T), U initial, const char* order) {
+    U Reduce(std::function<U(U, T)> func, U initial, const char* order) {
         auto calculate = [&](T val) {initial = func(initial, val);};
         Traverse(head, calculate, order);
         return initial;
     }
 
-    std::string ToString(std::string (*toText)(T), const char* order) {
+    std::string ToString(std::function<std::string(T)> toText, const char* order) {
         std::string text;
         std::ostringstream textOut(text);
         auto output = [&](T val) {textOut << toText(val);};
@@ -240,14 +241,14 @@ public:
         return text;
     }
 
-    std::string ToStringInPairs(std::string (*toText)(T)) {
+    std::string ToStringInPairs(std::function<std::string(T)> toText) {
         std::string text;
         std::ostringstream textOut(text);
         ToStringPair(head, textOut, toText);
         return text;
     }
 
-    void FromString(std::string text, T (*fromText)(std::string)) {
+    void FromString(std::string text, std::function<T(std::string)> fromText) {
         std::istringstream textIn(text);
         std::string buf;
         T val;
@@ -257,7 +258,7 @@ public:
         }
     }
 
-    void FromStringInPairs(std::string text, T (*fromText)(std::string)) {
+    void FromStringInPairs(std::string text, std::function<T(std::string)> fromText) {
         int length = text.size();
         int bufLength;
         std::istringstream textIn(text);
