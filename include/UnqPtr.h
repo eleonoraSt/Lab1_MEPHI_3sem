@@ -2,6 +2,7 @@
 #define UNQPTR_H
 
 #include <stdexcept>  // ошибки при nullptr
+#include <utility>  // forward
 
 template <class T>
 class UnqPtr {
@@ -103,7 +104,7 @@ public:
 
 template <class T, class... Args>
 UnqPtr<T> make_unq(Args&&... args) {
-    return UnqPtr<T>(new T(args...), false);
+    return UnqPtr<T>(new T(std::forward<Args...>(args...)), false);
 }
 
 template <class T>

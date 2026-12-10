@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 project(Lab1_3sem LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 6.11 REQUIRED COMPONENTS Core Widgets)
 
 qt_standard_project_setup()
 
@@ -19,6 +19,22 @@ target_link_libraries(Lab1_3sem
         Qt::Core
         Qt::Widgets
 )
+
+enable_testing()
+
+find_package(Qt6 6.11 REQUIRED COMPONENTS Test)
+
+qt_add_executable(testBinaryTree
+    tests/TestBinaryTree.cpp
+)
+
+target_link_libraries(testBinaryTree
+    PRIVATE
+        Qt6::Core
+        Qt6::Test
+)
+
+add_test(NAME testBinaryTree COMMAND testBinaryTree)
 
 install(TARGETS Lab1_3sem
     BUNDLE  DESTINATION .
