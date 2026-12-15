@@ -7,6 +7,8 @@
 template <class T>
 class ISet {
 public:
+    virtual ~ISet() {}
+
     virtual int GetCount() = 0;
     virtual bool IsEmpty();
     virtual bool HasElement(T element) = 0;

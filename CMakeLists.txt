@@ -36,6 +36,18 @@ target_link_libraries(testBinaryTree
 
 add_test(NAME testBinaryTree COMMAND testBinaryTree)
 
+qt_add_executable(testMutableSet
+    tests/TestMutableSet.cpp
+)
+
+target_link_libraries(testMutableSet
+    PRIVATE
+        Qt6::Core
+        Qt6::Test
+)
+
+add_test(NAME testMutableSet COMMAND testMutableSet)
+
 install(TARGETS Lab1_3sem
     BUNDLE  DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}

@@ -9,9 +9,24 @@ class MutableSet: public ISet<T> {
 private:
     UnqPtr<BinaryTree<T>> tree;
 public:
-    MutableSet(): tree(make_unq(BinaryTree<T>())) {}
+    MutableSet(): tree(make_unq<BinaryTree<T>>(BinaryTree<T>())) {}
 
-    MutableSet(MutableSet<T>& set): tree(make_unq(BinaryTree<T>(*set.tree))) {}
+    MutableSet(T& element): tree(make_unq<BinaryTree<T>>(BinaryTree<T>())) {
+        tree->Insert(element);
+    }
+
+    MutableSet(T&& element): tree(make_unq<BinaryTree<T>>(BinaryTree<T>())) {
+        tree->Insert(element);
+        element = T();
+    }
+
+    MutableSet(T* array, unsigned int count): tree(make_unq<BinaryTree<T>>(BinaryTree<T>())) {
+        for (unsigned int index = 0; index < count; index++) {
+            tree->Insert(array[index]);
+        }
+    }
+
+    MutableSet(MutableSet<T>& set): tree(make_unq<BinaryTree<T>>(*set.tree)) {}
 
     MutableSet(MutableSet<T>&& set): tree(std::move(set.tree)) {}
 
@@ -40,7 +55,8 @@ public:
 
     ISet<T>* Intersect(ISet<T>* set) {
         auto isInIntersection = [&](T item) {return set->HasElement(item);};
-        UnqPtr<BinaryTree<T>> intersection = make_unq(tree->Where(isInIntersection, ARBITRARY_ORDER));
+        UnqPtr<BinaryTree<T>> intersection =
+            make_unq<BinaryTree<T>>(tree->Where(isInIntersection, ARBITRARY_ORDER));
         tree = std::move(intersection);
         return this;
     }
@@ -56,13 +72,15 @@ public:
 
     ISet<T>* Map(std::function<T(T)> func) {
         MutableSet<T>* mapped = new MutableSet<T>();
-        mapped->tree = tree->Map(func, ARBITRARY_ORDER);
+        BinaryTree<T> mappedTree = tree->Map(func, ARBITRARY_ORDER);
+        mapped->tree = make_unq<BinaryTree<T>>(mappedTree);
         return mapped;
     }
 
     ISet<T>* Where(std::function<bool(T)> func) {
         MutableSet<T>* sorted = new MutableSet<T>();
-        sorted->tree = tree->Where(func, ARBITRARY_ORDER);
+        BinaryTree<T> sortedTree = tree->Where(func, ARBITRARY_ORDER);
+        sorted->tree = make_unq<BinaryTree<T>>(sortedTree);
         return sorted;
     }
 
