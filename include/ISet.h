@@ -18,12 +18,12 @@ public:
     virtual ISet<T>* Intersect(ISet<T>* set) = 0;
     virtual ISet<T>* Difference(ISet<T>* set) = 0;
 
-    virtual ISet<T>* Map(std::function<T(T)> func) = 0;
-    virtual ISet<T>* Where(std::function<bool(T)> func) = 0;
-    virtual T Reduce(std::function<T(T, T)> func, T initial) = 0;
+    virtual ISet<T>* Map(const std::function<T(T)>& func) = 0;
+    virtual ISet<T>* Where(const std::function<bool(T)>& func) = 0;
+    virtual T Reduce(const std::function<T(T, T)>& func, T initial) = 0;
 
-    virtual std::string ToString(std::function<std::string(T)> toText) = 0;
-    virtual void FromString(std::string text, std::function<T(std::string)> fromText) = 0;
+    virtual std::string ToString(const std::function<std::string(T)>& toText) = 0;
+    virtual void FromString(std::string text, const std::function<T(std::string)>& fromText) = 0;
 
     virtual bool operator==(ISet<T>& set) = 0;
 };

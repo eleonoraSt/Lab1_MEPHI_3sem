@@ -37,8 +37,7 @@ private:
     void Reset() {head = UnqPtr<Node>();}
 
     void Add(T item, UnqPtr<Node>& place) {
-        Node node = {item, UnqPtr<Node>(), UnqPtr<Node>(), 1};
-        place = make_unq<Node>(std::move(node));
+        place = make_unq<Node>({item, UnqPtr<Node>(), UnqPtr<Node>(), 1});
     }
 
     UnqPtr<Node>* SearchNode(T item, UnqPtr<Node>& root) {
@@ -85,10 +84,6 @@ private:
         }
         updateNodeHeight(node);
     }
-
-    /*void Balance() {  // автоматическая балансировка
-        BalanceNode(head);
-    }*/
 
     int Balance(UnqPtr<UnqPtr<Node>*>& toBalance, int size) {
         for (int index = size - 1; index >= 0; size++) {
@@ -169,38 +164,6 @@ public:
         head = UnqPtr<Node>();
     }
 
-    /*void Insert(T item) {
-        if (head.isNull()) {
-            Add(item, head);
-            return;
-        }
-        UnqPtr<Node>* parent = &head;
-        bool finished = false;
-        int compared;
-        while (!finished) {
-            compared = cmp(item, (*parent)->val);
-            if (compared == 0) return;  // повторяющееся значение
-            if (compared == -1) {
-                finished = (*parent)->left.isNull();
-                if (finished) {
-                    ((*parent)->height)++;
-                    Add(item, (*parent)->left);
-                } else {
-                    parent = &((*parent)->left);
-                }
-            } else {
-                finished = (*parent)->right.isNull();
-                if (finished) {
-                    ((*parent)->height)++;
-                    Add(item, (*parent)->right);
-                } else {
-                    parent = &((*parent)->right);
-                }
-            }
-        }
-        Balance();
-    }*/
-
     void Insert(T item) {
         if (head.isNull()) {
             Add(item, head);
@@ -243,22 +206,6 @@ public:
         return SearchNode(item, head) != nullptr;
     }
 
-    /*void Delete(T item) {
-        UnqPtr<Node>* node = SearchNode(item, head);
-        if (node == nullptr) return;  // значения нет
-        UnqPtr<Node> moveBuf;  // чтобы не стёрлось при перемещении из ребёнка в родителя
-        if ((*node)->right.isNull()) {
-            moveBuf = std::move((*node)->left);
-            (*node) = std::move(moveBuf);
-        } else {
-            UnqPtr<Node> leftBranchBuf = std::move((*node)->left);
-            moveBuf = std::move((*node)->right);
-            (*node) = std::move(moveBuf);
-            (*node)->left = std::move(leftBranchBuf);
-        }
-        Balance();
-    }*/
-
     void Delete(T item) {
         UnqPtr<UnqPtr<Node>*> toBalance;
         int size;
@@ -278,7 +225,7 @@ public:
         Balance(toBalance, size);
     }
 
-    BinaryTree<T> Map(std::function<T(T)> func, const char* order) {
+    BinaryTree<T> Map(const std::function<T(T)>& func, const char* order) {
         BinaryTree<T> result = BinaryTree<T>(cmp);
         auto append = [&](T val) {result.Insert(func(val));};
         Traverse(head, append, order);
@@ -286,7 +233,7 @@ public:
     }
 
     template <class U>
-    BinaryTree<U> Map(std::function<U(T)> func, const char* order) {
+    BinaryTree<U> Map(const std::function<U(T)>& func, const char* order) {
         auto cmpU = [&](T a, T b) {
             if (a == b) return 0;
             if (a < b) return -1;
@@ -299,47 +246,47 @@ public:
     }
 
     template <class U>
-    BinaryTree<U> Map(std::function<U(T)> func, const char* order, std::function<int(U, U)> cmpU) {
+    BinaryTree<U> Map(const std::function<U(T)>& func, const char* order, const std::function<int(U, U)>& cmpU) {
         BinaryTree<U> result = BinaryTree<T>(cmpU);
         auto append = [&](T val) {result.Insert(func(val));};
         Traverse(head, append, order);
         return result;
     }
 
-    BinaryTree<T> Where(std::function<bool(T)> func, const char* order) {
+    BinaryTree<T> Where(const std::function<bool(T)>& func, const char* order) {
         BinaryTree<T> result = BinaryTree<T>(cmp);
         auto append = [&](T val) {if (func(val)) result.Insert(val);};
         Traverse(head, append, order);
         return result;
     }
 
-    T Reduce(std::function<T(T, T)> func, T initial, const char* order) {
+    T Reduce(const std::function<T(T, T)>& func, T initial, const char* order) {
         auto calculate = [&](T val) {initial = func(initial, val);};
         Traverse(head, calculate, order);
         return initial;
     }
 
     template <class U>
-    U Reduce(std::function<U(U, T)> func, U initial, const char* order) {
+    U Reduce(const std::function<U(U, T)>& func, U initial, const char* order) {
         auto calculate = [&](T val) {initial = func(initial, val);};
         Traverse(head, calculate, order);
         return initial;
     }
 
-    std::string ToString(std::function<std::string(T)> toText, const char* order) {
+    std::string ToString(const std::function<std::string(T)>& toText, const char* order) {
         std::ostringstream textOut;
         auto output = [&](T val) {textOut << toText(val) << " ";};
         Traverse(head, output, order);
         return textOut.str();
     }
 
-    std::string ToStringInPairs(std::function<std::string(T)> toText) {
+    std::string ToStringInPairs(const std::function<std::string(T)>& toText) {
         std::ostringstream textOut;
         ToStringPair(head, textOut, toText);
         return textOut.str();
     }
 
-    void FromString(std::string text, std::function<T(std::string)> fromText) {
+    void FromString(std::string text, const std::function<T(std::string)>& fromText) {
         Reset();
         std::istringstream textIn(text);
         std::string buf;
@@ -350,7 +297,7 @@ public:
         }
     }
 
-    void FromStringInPairs(std::string text, std::function<T(std::string)> fromText) {
+    void FromStringInPairs(std::string text, const std::function<T(std::string)>& fromText) {
         Reset();
         int length = text.size();
         int bufLength;

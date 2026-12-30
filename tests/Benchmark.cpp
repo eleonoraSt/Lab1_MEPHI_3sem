@@ -1,4 +1,3 @@
-//#include <iostream>
 #include <QTest>
 #include "..\include\MutableSet.h"
 
@@ -53,15 +52,8 @@ void initMain() {
     qputenv("QTEST_FUNCTION_TIMEOUT", "1800000");
 }
 
-//QTEST_MAIN(TestBenchmark)
 int main(int argc, char* argv[]) {
-    //QByteArray howLongIsTimeout = qgetenv("QTEST_FUNCTION_TIMEOUT");
-    //std::cout << howLongIsTimeout.toStdString() << "\n";
-
     qputenv("QTEST_FUNCTION_TIMEOUT", "1800000");
-
-    //howLongIsTimeout = qgetenv("QTEST_FUNCTION_TIMEOUT");
-    //std::cout << howLongIsTimeout.toStdString() << "\n";
 
     QCoreApplication app(argc, argv);
     TestBenchmark testInstance;

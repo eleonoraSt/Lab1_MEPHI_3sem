@@ -70,29 +70,29 @@ public:
         return this;
     }
 
-    ISet<T>* Map(std::function<T(T)> func) {
+    ISet<T>* Map(const std::function<T(T)>& func) {
         MutableSet<T>* mapped = new MutableSet<T>();
         BinaryTree<T> mappedTree = tree->Map(func, ARBITRARY_ORDER);
         mapped->tree = make_unq<BinaryTree<T>>(mappedTree);
         return mapped;
     }
 
-    ISet<T>* Where(std::function<bool(T)> func) {
+    ISet<T>* Where(const std::function<bool(T)>& func) {
         MutableSet<T>* sorted = new MutableSet<T>();
         BinaryTree<T> sortedTree = tree->Where(func, ARBITRARY_ORDER);
         sorted->tree = make_unq<BinaryTree<T>>(sortedTree);
         return sorted;
     }
 
-    T Reduce(std::function<T(T, T)> func, T initial) {
+    T Reduce(const std::function<T(T, T)>& func, T initial) {
         return tree->Reduce(func, initial, ARBITRARY_ORDER);
     }
 
-    std::string ToString(std::function<std::string(T)> toText) {
+    std::string ToString(const std::function<std::string(T)>& toText) {
         return tree->ToString(toText, ARBITRARY_ORDER);
     }
 
-    void FromString(std::string text, std::function<T(std::string)> fromText) {
+    void FromString(std::string text, const std::function<T(std::string)>& fromText) {
         tree->FromString(text, fromText);
     }
 
