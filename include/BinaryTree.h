@@ -16,6 +16,7 @@ private:
         T val;
         UnqPtr<Node> left;
         UnqPtr<Node> right;
+        int height;
     };
 
     UnqPtr<Node> head;
@@ -26,10 +27,17 @@ private:
      * 1  - a > b
      */
 
+    static int nodeHeight(UnqPtr<Node>& node) {return node.isNull() ? 0 : node->height;}
+
+    static int updateNodeHeight(UnqPtr<Node>& node) {
+        int leftHeight = nodeHeight(node->left), rightHeight = nodeHeight(node->right);
+        node->height = leftHeight > rightHeight ? ++leftHeight : ++rightHeight;
+    }
+
     void Reset() {head = UnqPtr<Node>();}
 
     void Add(T item, UnqPtr<Node>& place) {
-        Node node = {item, UnqPtr<Node>(), UnqPtr<Node>()};
+        Node node = {item, UnqPtr<Node>(), UnqPtr<Node>(), 1};
         place = make_unq<Node>(std::move(node));
     }
 
@@ -44,26 +52,48 @@ private:
         return nullptr;  // не нашлось
     }
 
-    int BalanceNode(UnqPtr<Node>& node) {  // возвращает высоту ветки
-        if (node.isNull()) return 0;
-        int leftHeight = BalanceNode(node->left);
-        int rightHeight = BalanceNode(node->right);
+    UnqPtr<Node>* SearchNodeWToBalance(T item, UnqPtr<UnqPtr<Node>*>* toBalance, int* size) {
+        // поиск для целей удаления начинается всегда с корня
+        *size = 0;
+        UnqPtr<Node>* address = &head;
+        int compared;
+        while (!(address->isNull())) {
+            compared = cmp(item, (*address)->val);
+            if (compared == 0) return address;
+            (*toBalance)[*size] = address;  // в противном случае добавляем в список пройденных узлов
+            (*size)++;
+            address = compared == -1 ? &((*address)->left) : &((*address)->right);
+        }
+        return nullptr;  // не нашлось
+    }
+
+    void BalanceNode(UnqPtr<Node>& node) {  // возвращает высоту ветки
+        int leftHeight = nodeHeight(node->left);
+        int rightHeight = nodeHeight(node->right);
         if (leftHeight > rightHeight + 1) {
             UnqPtr<Node> newRoot = std::move(node->left);
             node->left = std::move(newRoot->right);
             newRoot->right = std::move(node);
             node = std::move(newRoot);
+            updateNodeHeight(node->right);
         } else if (rightHeight > leftHeight + 1) {
             UnqPtr<Node> newRoot = std::move(node->right);
             node->right = std::move(newRoot->left);
             newRoot->left = std::move(node);
             node = std::move(newRoot);
+            updateNodeHeight(node->left);
         }
-        return leftHeight > rightHeight ? ++leftHeight : ++rightHeight;
+        updateNodeHeight(node);
     }
 
-    void Balance() {  // автоматическая балансировка
+    /*void Balance() {  // автоматическая балансировка
         BalanceNode(head);
+    }*/
+
+    int Balance(UnqPtr<UnqPtr<Node>*>& toBalance, int size) {
+        for (int index = size - 1; index >= 0; size++) {
+            BalanceNode(*(toBalance[index]));
+        }
     }
 
     int CountAfter(UnqPtr<Node>& node) {
@@ -139,7 +169,7 @@ public:
         head = UnqPtr<Node>();
     }
 
-    void Insert(T item) {
+    /*void Insert(T item) {
         if (head.isNull()) {
             Add(item, head);
             return;
@@ -153,6 +183,7 @@ public:
             if (compared == -1) {
                 finished = (*parent)->left.isNull();
                 if (finished) {
+                    ((*parent)->height)++;
                     Add(item, (*parent)->left);
                 } else {
                     parent = &((*parent)->left);
@@ -160,6 +191,7 @@ public:
             } else {
                 finished = (*parent)->right.isNull();
                 if (finished) {
+                    ((*parent)->height)++;
                     Add(item, (*parent)->right);
                 } else {
                     parent = &((*parent)->right);
@@ -167,13 +199,51 @@ public:
             }
         }
         Balance();
+    }*/
+
+    void Insert(T item) {
+        if (head.isNull()) {
+            Add(item, head);
+            return;
+        }
+        UnqPtr<Node>* parent = &head;
+        bool finished = false;
+        int compared;
+        UnqPtr<UnqPtr<Node>*> toBalance = make_unq_array<UnqPtr<Node>*>(head->height);
+        int index = 0;
+        while (!finished) {
+            compared = cmp(item, (*parent)->val);
+            if (compared == 0) return;  // повторяющееся значение
+            if (compared < 0) {
+                toBalance[index] = parent;
+                index++;
+                finished = (*parent)->left.isNull();
+                if (finished) {
+                    ((*parent)->height)++;
+                    Add(item, (*parent)->left);
+                } else {
+                    parent = &((*parent)->left);
+                }
+            } else {
+                toBalance[index] = parent;
+                index++;
+                finished = (*parent)->right.isNull();
+                if (finished) {
+                    ((*parent)->height)++;
+                    Add(item, (*parent)->right);
+                } else {
+                    parent = &((*parent)->right);
+                }
+            }
+        }
+        Balance(toBalance, index);
     }
 
     bool Search(T item) {
         return SearchNode(item, head) != nullptr;
     }
 
-    void Delete(T item) {
+    /*void Delete(T item) {
         UnqPtr<Node>* node = SearchNode(item, head);
         if (node == nullptr) return;  // значения нет
         UnqPtr<Node> moveBuf;  // чтобы не стёрлось при перемещении из ребёнка в родителя
@@ -187,6 +257,25 @@ public:
             (*node)->left = std::move(leftBranchBuf);
         }
         Balance();
+    }*/
+
+    void Delete(T item) {
+        UnqPtr<UnqPtr<Node>*> toBalance;
+        int size;
+        UnqPtr<Node>* node = SearchNodeWToBalance(item, head, &toBalance, &size);
+        if (node == nullptr) return;  // значения нет
+        UnqPtr<Node> moveBuf;  // чтобы не стёрлось при перемещении из ребёнка в родителя
+        if ((*node)->right.isNull()) {
+            moveBuf = std::move((*node)->left);
+            (*node) = std::move(moveBuf);
+        } else {
+            UnqPtr<Node> leftBranchBuf = std::move((*node)->left);
+            moveBuf = std::move((*node)->right);
+            (*node) = std::move(moveBuf);
+            (*node)->left = std::move(leftBranchBuf);
+        }
+        updateNodeHeight(*(toBalance[size - 1]));
+        Balance(toBalance, size);
     }
 
     BinaryTree<T> Map(std::function<T(T)> func, const char* order) {

@@ -48,6 +48,18 @@ target_link_libraries(testMutableSet
 
 add_test(NAME testMutableSet COMMAND testMutableSet)
 
+qt_add_executable(testBenchmark
+    tests/Benchmark.cpp
+)
+
+target_link_libraries(testBenchmark
+    PRIVATE
+        Qt6::Core
+        Qt6::Test
+)
+
+add_test(NAME testBenchmark COMMAND testBenchmark)
+
 install(TARGETS Lab1_3sem
     BUNDLE  DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
