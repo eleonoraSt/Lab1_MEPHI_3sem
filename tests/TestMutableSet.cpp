@@ -1,6 +1,7 @@
 #include <iostream>
 #include <QTest>
 #include "..\include\MutableSet.h"
+#include "..\include\intFuncs.h"
 
 class TestMutableSet: public QObject {
     Q_OBJECT
@@ -12,19 +13,6 @@ private:
     static bool intWhere(int x) {return x % 4 == 0;}
 
     static int intReduce(int initial, int x) {return initial + x;}
-
-    static std::string intToString(int x) {
-        std::ostringstream out;
-        out << x;
-        return out.str();
-    }
-
-    static int intFromString(std::string str) {
-        std::istringstream in(str);
-        int x;
-        in >> x;
-        return x;
-    }
 private slots:
     void initTestCase() {
         int sourceArray[] = {2, 4, 6, 8, 10, 12, 14, 16, 18, 20};

@@ -8,13 +8,8 @@ qt_standard_project_setup()
 qt_add_executable(Lab1_3sem
     WIN32 MACOSX_BUNDLE
     main.cpp
-    include/BinaryTree.h
-    include/UnqPtr.h
-    include/ISet.h
-    include/MutableSet.h
-    mainwindow.h
-    mainwindow.ui
     mainwindow.cpp
+    src/intFuncs.cpp
 )
 
 target_link_libraries(Lab1_3sem
@@ -28,6 +23,7 @@ enable_testing()
 find_package(Qt6 6.11 REQUIRED COMPONENTS Test)
 
 qt_add_executable(testBinaryTree
+    src/intFuncs.cpp
     tests/TestBinaryTree.cpp
 )
 
@@ -40,6 +36,7 @@ target_link_libraries(testBinaryTree
 add_test(NAME testBinaryTree COMMAND testBinaryTree)
 
 qt_add_executable(testMutableSet
+    src/intFuncs.cpp
     tests/TestMutableSet.cpp
 )
 

@@ -113,5 +113,59 @@
   <widget class="QStatusBar" name="statusbar"/>
  </widget>
  <resources/>
- <connections/>
+ <connections>
+  <connection>
+   <sender>pushButton_3</sender>
+   <signal>clicked()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>UnionSlot()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>59</x>
+     <y>367</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>319</x>
+     <y>199</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton</sender>
+   <signal>clicked()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>IntersectionSlot()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>169</x>
+     <y>367</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>319</x>
+     <y>199</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_2</sender>
+   <signal>clicked()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>DifferenceSlot()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>279</x>
+     <y>367</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>319</x>
+     <y>199</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
+ <slots>
+  <slot>UnionSlot()</slot>
+  <slot>DifferenceSlot()</slot>
+  <slot>IntersectionSlot()</slot>
+ </slots>
 </ui>

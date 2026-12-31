@@ -1,8 +1,8 @@
 #include <string>
-#include <sstream>
 #include <iostream>
 #include <QTest>
 #include "..\include\BinaryTree.h"
+#include "..\include\intFuncs.h"
 
 #define RANGE_FROM 2
 #define RANGE_TO 21
@@ -13,32 +13,11 @@ class TestBinaryTree: public QObject {
 private:
     BinaryTree<int> tree;
 
-    static int intCmp(int a, int b) {
-        if (a == b) return 0;
-        if (a < b) return -1;
-        return 1;
-    }
-
-    static int countReduce(int initial, int x) {return ++initial;}
-
     static int intMap(int x) {return x * 2;}
 
     static bool intWhere(int x) {return x % 3 == 0;}
 
     static int intReduce(int initial, int x) {return initial + x;}
-
-    static std::string intToString(int x) {
-        std::ostringstream out;
-        out << x;
-        return out.str();
-    }
-
-    static int intFromString(std::string str) {
-        std::istringstream in(str);
-        int x;
-        in >> x;
-        return x;
-    }
 private slots:
     void initTestCase() {
         tree = BinaryTree<int>();

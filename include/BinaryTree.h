@@ -174,7 +174,7 @@ public:
         UnqPtr<Node>* parent = &head;
         bool finished = false;
         int compared;
-        UnqPtr<UnqPtr<Node>*> toBalance = make_unq_array<UnqPtr<Node>*>(head->height);
+        UnqPtr<UnqPtr<Node>*> toBalance = make_unq_array<UnqPtr<Node>*>(head->height);  // head->height > 0
         int index = 0;
         while (!finished) {
             compared = cmp(item, (*parent)->val);
@@ -209,6 +209,7 @@ public:
     }
 
     void Delete(T item) {
+        if (head.isNull()) return;  // нулевое дерево
         UnqPtr<UnqPtr<Node>*> toBalance = make_unq_array<UnqPtr<Node>*>(head->height);
         int size;
         UnqPtr<Node>* node = SearchNodeWToBalance(item, &toBalance, &size);
