@@ -76,6 +76,7 @@ private slots:
         QCOMPARE(set->GetCount(), 11);
         QCOMPARE(old.IsSubsetOf(set), true);
         QCOMPARE(old.IsSubsetOf(set), true);
+        delete set;
         set = new MutableSet<int>(old);
     }
 
@@ -84,6 +85,7 @@ private slots:
         MutableSet<int> noOverlap(3);
         set->Intersect(&noOverlap);
         QCOMPARE(set->IsEmpty(), true);
+        delete set;
         set = new MutableSet<int>(old);
     }
 
@@ -95,6 +97,7 @@ private slots:
         QCOMPARE(set->GetCount(), 2);
         QCOMPARE(set->IsSubsetOf(&old), true);
         QCOMPARE(set->IsSubsetOf(&overlap), true);
+        delete set;
         set = new MutableSet<int>(old);
     }
 
@@ -102,6 +105,7 @@ private slots:
         MutableSet<int> sameSet(*static_cast<MutableSet<int>*>(set));
         set->Difference(&sameSet);
         QCOMPARE(set->IsEmpty(), true);
+        delete set;
         set = new MutableSet<int>(sameSet);
     }
 
@@ -112,6 +116,7 @@ private slots:
         set->Difference(&detract);
         QCOMPARE(set->GetCount(), 9);
         QCOMPARE(set->IsSubsetOf(&old), true);
+        delete set;
         set = new MutableSet<int>(old);
     }
 

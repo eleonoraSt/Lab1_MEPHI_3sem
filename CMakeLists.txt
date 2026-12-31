@@ -12,6 +12,9 @@ qt_add_executable(Lab1_3sem
     include/UnqPtr.h
     include/ISet.h
     include/MutableSet.h
+    mainwindow.h
+    mainwindow.ui
+    mainwindow.cpp
 )
 
 target_link_libraries(Lab1_3sem

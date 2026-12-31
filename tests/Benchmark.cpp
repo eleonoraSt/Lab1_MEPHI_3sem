@@ -43,14 +43,16 @@ private slots:
         }
     }
 
+    void benchmark_1e8() {
+        QBENCHMARK {
+            timeTest(set, 100000000);
+        }
+    }
+
     void cleanupTest() {
         delete set;
     }
 };
-
-void initMain() {
-    qputenv("QTEST_FUNCTION_TIMEOUT", "1800000");
-}
 
 int main(int argc, char* argv[]) {
     qputenv("QTEST_FUNCTION_TIMEOUT", "1800000");
